@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="/assets/style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
   <link href="/pagefind/pagefind-ui.css" rel="stylesheet">
   <script src="/pagefind/pagefind-ui.js"></script>
   <script data-goatcounter="https://pelham-revwar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -15,10 +15,10 @@
 <body>
   <header class="masthead">
     <a class="home" href="/"><strong>{{ site.title }}</strong></a>
-    <nav><a href="/">People</a> · <a href="/cemeteries/">Cemeteries</a> · <a href="/sources/">Sources</a> · <a href="/contributors/">Contributors</a> · <a href="/about/">About</a></nav>
-  </header>
-  <div class="subhead">
     <p class="tagline">{{ site.tagline }}</p>
+  </header>
+  <nav class="menubar"><div class="menubar-inner" data-name="{{ site.title }}"><a href="/">People</a> · <a href="/cemeteries/">Cemeteries</a> · <a href="/sources/">Sources</a> · <a href="/contributors/">Contributors</a> · <a href="/about/">About</a></div></nav>
+  <div class="subhead">
     <div id="search" class="site-search"></div>
   </div>
   <main>
@@ -38,6 +38,13 @@
     window.addEventListener("DOMContentLoaded", function () {
       if (window.PagefindUI) { new PagefindUI({ element: "#search", showSubResults: true }); }
     });
+  </script>
+  <script>
+  (function () {
+    var head = document.querySelector('.masthead'), bar = document.querySelector('.menubar');
+    if (!head || !bar || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver(function (e) { bar.classList.toggle('is-stuck', !e[0].isIntersecting); }).observe(head);
+  })();
   </script>
   <script>
   (function () {
