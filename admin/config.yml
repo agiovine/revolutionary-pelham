@@ -1,0 +1,274 @@
+# Decap CMS configuration.
+# LOCAL EDITING (no accounts, nothing to break): run `npx decap-server` in one terminal
+# and `npm start` in another, then open http://localhost:8080/admin/ .
+# To let others edit in the browser later, switch `backend` to the GitHub backend
+# (see README) and set local_backend to false.
+backend:
+  name: git-gateway
+  branch: main
+
+local_backend: true
+
+media_folder: "src/assets/uploads"
+public_folder: "/assets/uploads"
+
+collections:
+  - name: people
+    label: People
+    label_singular: Person
+    folder: "src/people"
+    create: true
+    slug: "{{fields.id}}"
+    identifier_field: surname
+    summary: "{{fields.id}} — {{fields.given}} {{fields.surname}} ({{fields.research_status}})"
+    sortable_fields: ["id", "surname", "research_status"]
+    fields:
+      - { label: "Show on public site", name: "published", widget: "boolean", default: false, hint: "Leave off while the record is a draft. Only records with this on are built and listed on the site." }
+      - { label: "Person ID", name: "id", widget: "string", hint: "Stable ID, e.g. PEL-0018. Do NOT change once set, and never reuse an old number." }
+      - { label: "Master list NameID", name: "name_id", widget: "string", required: false, hint: "The N### number from the master spreadsheet, e.g. N095." }
+      - { label: "Surname", name: "surname", widget: "string" }
+      - { label: "Given name(s)", name: "given", widget: "string", required: false }
+      - { label: "Title / suffix", name: "title_suffix", widget: "string", required: false, hint: "e.g. Lieut., Jr., Rev." }
+      - { label: "Sex", name: "sex", widget: "select", required: false, options: ["Male", "Female", "Unknown"] }
+      - { label: "Name variants", name: "name_variants", widget: "list", required: false, hint: "Alternative spellings." }
+      - { label: "Featured image", name: "image", widget: "image", required: false, hint: "Portrait, gravestone photo, or a document scan." }
+      - { label: "Image caption", name: "image_caption", widget: "string", required: false }
+      - label: "Birth"
+        name: "birth"
+        widget: "object"
+        required: false
+        collapsed: true
+        fields:
+          - { label: "Year", name: "year", widget: "string", required: false }
+          - { label: "Full date", name: "date", widget: "string", required: false }
+          - { label: "Place", name: "place", widget: "string", required: false }
+      - label: "Death"
+        name: "death"
+        widget: "object"
+        required: false
+        collapsed: true
+        fields:
+          - { label: "Year", name: "year", widget: "string", required: false }
+          - { label: "Full date", name: "date", widget: "string", required: false }
+          - { label: "Place", name: "place", widget: "string", required: false }
+      - { label: "Age during the Revolutionary War (override)", name: "age_in_revolution", widget: "string", required: false, hint: "Leave blank to auto-compute from the birth year (ages in 1775-1783)." }
+      - { label: "Summary (short biography)", name: "summary", widget: "text", required: false }
+
+      - { label: "Lived in Pelham during", name: "lived_in_pelham", widget: "select", multiple: true, required: false, options: ["The Revolution", "Shays' Rebellion"] }
+      - { label: "Served from Pelham", name: "served_from_pelham", widget: "select", default: "Unknown", options: ["Confirmed", "Likely", "Uncertain", "Disproven", "Not applicable", "Unknown"], hint: "Use 'Not applicable' for people with no military service." }
+      - { label: "Buried in Pelham?", name: "buried_in_pelham", widget: "select", default: "Unknown", options: ["Yes", "Probably", "No", "Unknown"] }
+      - { label: "Burial cemetery", name: "burial_cemetery", widget: "select", required: false, default: "Unknown", options: ["Arnold", "Cook-Johnson Cemetery", "Harkness", "Johnson Family", "Knight's Corner", "Pelham Hill", "Stevens", "Valley", "Packardville", "Packardville Church", "Pelham Hollow", "Quabbin Park Cemetery", "Unknown", "Other / non-Pelham"] }
+      - { label: "Grave location", name: "grave_location", widget: "string", required: false, hint: "e.g. Row 5, stone I" }
+
+      - label: "Roles"
+        name: "roles"
+        label_singular: "Role"
+        widget: "list"
+        required: false
+        summary: "{{fields.event}}: {{fields.role}}"
+        hint: "One entry per role. A person can hold several roles, in one or both events."
+        fields:
+          - { label: "Event", name: "event", widget: "select", options: ["The Revolution", "Shays' Rebellion"] }
+          - label: "Role"
+            name: "role"
+            widget: "select"
+            hint: "Labels show Event · Group · Role. Pick a role that matches the Event above."
+            options:
+              - { label: "Revolution \u00b7 Military service \u00b7 Continental Army", value: "Continental Army" }
+              - { label: "Revolution \u00b7 Military service \u00b7 Continental Navy", value: "Continental Navy" }
+              - { label: "Revolution \u00b7 Military service \u00b7 State troops", value: "State troops" }
+              - { label: "Revolution \u00b7 Military service \u00b7 Militia", value: "Militia" }
+              - { label: "Revolution \u00b7 Military service \u00b7 Minuteman / Lexington Alarm", value: "Minuteman / Lexington Alarm" }
+              - { label: "Revolution \u00b7 Military service \u00b7 Privateer", value: "Privateer" }
+              - { label: "Revolution \u00b7 Civil service \u00b7 State official", value: "State official" }
+              - { label: "Revolution \u00b7 Civil service \u00b7 County or town officer", value: "County or town officer" }
+              - { label: "Revolution \u00b7 Civil service \u00b7 Justice or judge", value: "Justice or judge" }
+              - { label: "Revolution \u00b7 Civil service \u00b7 Juror", value: "Juror" }
+              - { label: "Revolution \u00b7 Patriotic service \u00b7 Committee of correspondence, inspection or safety", value: "Committee of correspondence, inspection or safety" }
+              - { label: "Revolution \u00b7 Patriotic service \u00b7 Congress, convention or assembly", value: "Congress, convention or assembly" }
+              - { label: "Revolution \u00b7 Patriotic service \u00b7 Signed oath of allegiance", value: "Signed oath of allegiance" }
+              - { label: "Revolution \u00b7 Patriotic service \u00b7 Signed petition", value: "Signed petition" }
+              - { label: "Revolution \u00b7 Patriotic service \u00b7 Supplied goods or material aid", value: "Supplied goods or material aid" }
+              - { label: "Revolution \u00b7 Patriotic service \u00b7 Lent money", value: "Lent money" }
+              - { label: "Revolution \u00b7 Patriotic service \u00b7 Provided a substitute", value: "Provided a substitute" }
+              - { label: "Revolution \u00b7 Patriotic service \u00b7 Frontier defense", value: "Frontier defense" }
+              - { label: "Revolution \u00b7 Patriotic service \u00b7 Doctor or nurse", value: "Doctor or nurse" }
+              - { label: "Revolution \u00b7 Patriotic service \u00b7 Prisoner of war or refugee", value: "Prisoner of war or refugee" }
+              - { label: "Revolution \u00b7 Patriotic service \u00b7 Minister supporting the cause", value: "Minister supporting the cause" }
+              - { label: "Revolution \u00b7 Opposed the cause \u00b7 Loyalist", value: "Loyalist" }
+              - { label: "Revolution \u00b7 Opposed the cause \u00b7 Suspected Loyalist", value: "Suspected Loyalist" }
+              - { label: "Revolution \u00b7 Opposed the cause \u00b7 Refused the oath", value: "Refused the oath" }
+              - { label: "Shays \u00b7 Regulators (insurgents) \u00b7 Regulator", value: "Regulator" }
+              - { label: "Shays \u00b7 Regulators (insurgents) \u00b7 Regulator officer", value: "Regulator officer" }
+              - { label: "Shays \u00b7 Government side \u00b7 Government militia", value: "Government militia" }
+              - { label: "Shays \u00b7 Conventions and petitions \u00b7 Convention delegate", value: "Convention delegate" }
+              - { label: "Shays \u00b7 Conventions and petitions \u00b7 Petitioner", value: "Petitioner" }
+              - { label: "Shays \u00b7 Aftermath \u00b7 Indicted", value: "Indicted" }
+              - { label: "Shays \u00b7 Aftermath \u00b7 Pardoned", value: "Pardoned" }
+              - { label: "Shays \u00b7 Aftermath \u00b7 Took 1787 oath of allegiance", value: "Took 1787 oath of allegiance" }
+              - { label: "Shays \u00b7 Aftermath \u00b7 Fled the state", value: "Fled the state" }
+              - { label: "Any event \u00b7 Family members \u00b7 Family member of a participant", value: "Family member of a participant" }
+              - { label: "Any event \u00b7 No known role \u00b7 No known role", value: "No known role" }
+              - { label: "Other (describe in Details)", value: "Other" }
+          - { label: "Details", name: "details", widget: "string", required: false, hint: "Rank, unit, office, committee, etc." }
+          - { label: "Dates", name: "dates", widget: "string", required: false }
+          - { label: "Certainty", name: "certainty", widget: "select", default: "Documented", options: ["Documented", "Probable", "Possible", "Family tradition only"] }
+          - label: "Citations"
+            name: "citations"
+            label_singular: "Citation"
+            widget: "list"
+            required: false
+            summary: "{{fields.source}} {{fields.locator}}"
+            fields:
+              - label: "Source"
+                name: "source"
+                widget: "select"
+                options:
+                  - { label: "Parmenter (1898) History of Pelham", value: "S1" }
+                  - { label: "MA Soldiers & Sailors", value: "S2" }
+                  - { label: "DAR Ancestor Database", value: "S3" }
+                  - { label: "Federal Pension Files", value: "S4" }
+                  - { label: "DAR Patriot Records Index", value: "S5" }
+                  - { label: "Vital Records of Pelham (1902)", value: "S6" }
+                  - { label: "Pelham Cemetery Indexes", value: "S7" }
+                  - { label: "Pelham Gravestone Recordings", value: "S8" }
+                  - { label: "Find a Grave", value: "S9" }
+                  - { label: "Pelham Genealogy Files", value: "S10" }
+              - { label: "Locator", name: "locator", widget: "string", required: false, hint: "URL or specific citation — page / volume / URL / memorial ID" }
+              - { label: "Page", name: "page", widget: "string", required: false, hint: "Optional. If set, renders as Source: \"quote\" See N: locator (put the quote in Note below)." }
+              - { label: "Note", name: "note", widget: "string", required: false }
+
+      - { label: "DAR Patriot status", name: "dar_status", widget: "select", default: "Not yet assessed", options: ["DAR Patriot", "Qualifies, not yet DAR-recognized", "Possibly qualifies", "No qualifying service found", "Not yet assessed"], hint: "The Revolution only, under DAR's service guidelines. Family genealogies and grave markers alone are not proof." }
+      - { label: "DAR ancestor #", name: "dar_number", widget: "string", required: false, hint: "e.g. A050658" }
+
+      - label: "Family"
+        name: "family"
+        label_singular: "Family member"
+        widget: "list"
+        required: false
+        summary: "{{fields.relation}} {{fields.person}}{{fields.name}}"
+        fields:
+          - { label: "Relationship", name: "relation", widget: "select", options: ["Spouse of", "Child of", "Parent of", "Sibling of", "Other relative of"] }
+          - { label: "Person ID (if they have a record)", name: "person", widget: "string", required: false, hint: "e.g. PEL-0007. Becomes a link once that record is published." }
+          - { label: "Name (if no record yet)", name: "name", widget: "string", required: false }
+          - { label: "Note", name: "note", widget: "string", required: false }
+      - { label: "Possibly the same person as (IDs)", name: "possible_same_as", widget: "list", required: false, hint: "Person IDs, e.g. PEL-0010" }
+      - { label: "Not the same person as (IDs)", name: "not_same_as", widget: "list", required: false, hint: "Same-name records proven to be different people." }
+
+      - { label: "Research status", name: "research_status", widget: "select", default: "In progress", options: ["Not started", "In progress", "Under review", "Complete"] }
+      - { label: "Contributor", name: "contributor", widget: "string", required: false }
+      - { label: "Acknowledge contributor by name?", name: "contributor_ack", widget: "select", required: false, default: "Unknown", options: ["Yes", "Anonymous", "Unknown"] }
+      - { label: "Research notes", name: "research_notes", widget: "text", required: false }
+      - label: "Source coverage"
+        name: "coverage"
+        label_singular: "Source check"
+        widget: "list"
+        required: false
+        summary: "{{fields.source}}: {{fields.status}}"
+        fields:
+          - label: "Source"
+            name: "source"
+            widget: "select"
+            options:
+              - { label: "Parmenter (1898) History of Pelham", value: "S1" }
+              - { label: "MA Soldiers & Sailors", value: "S2" }
+              - { label: "DAR Ancestor Database", value: "S3" }
+              - { label: "Federal Pension Files", value: "S4" }
+              - { label: "DAR Patriot Records Index", value: "S5" }
+              - { label: "Vital Records of Pelham (1902)", value: "S6" }
+              - { label: "Pelham Cemetery Indexes", value: "S7" }
+              - { label: "Pelham Gravestone Recordings", value: "S8" }
+              - { label: "Find a Grave", value: "S9" }
+              - { label: "Pelham Genealogy Files", value: "S10" }
+          - { label: "Status", name: "status", widget: "select", default: "Not checked", options: ["Found", "Not found", "Uncertain", "Not checked"] }
+          - { label: "Note", name: "note", widget: "string", required: false, hint: "e.g. Service not noted; only family members appear." }
+      - label: "Facts"
+        name: "facts"
+        label_singular: "Fact"
+        widget: "list"
+        required: false
+        summary: "{{fields.category}}: {{fields.statement}}"
+        fields:
+          - { label: "Category", name: "category", widget: "select", options: ["Name", "Birth", "Death", "Marriage", "Residence", "Military service", "Rank", "Unit", "Pension/Bounty", "Family Service", "Loan/Financial", "Burial", "Gravestone Inscription", "Family", "Shays", "Civil service", "Patriotic service", "Other"] }
+          - { label: "Statement", name: "statement", widget: "text" }
+          - { label: "Date", name: "date", widget: "string", required: false }
+          - { label: "Place", name: "place", widget: "string", required: false }
+          - { label: "Confidence", name: "confidence", widget: "select", default: "Secondary", options: ["Primary/direct", "Secondary", "Inferred", "Conflicting"] }
+          - label: "Citations"
+            name: "citations"
+            label_singular: "Citation"
+            widget: "list"
+            required: false
+            summary: "{{fields.source}} {{fields.locator}}"
+            fields:
+              - label: "Source"
+                name: "source"
+                widget: "select"
+                options:
+                  - { label: "Parmenter (1898) History of Pelham", value: "S1" }
+                  - { label: "MA Soldiers & Sailors", value: "S2" }
+                  - { label: "DAR Ancestor Database", value: "S3" }
+                  - { label: "Federal Pension Files", value: "S4" }
+                  - { label: "DAR Patriot Records Index", value: "S5" }
+                  - { label: "Vital Records of Pelham (1902)", value: "S6" }
+                  - { label: "Pelham Cemetery Indexes", value: "S7" }
+                  - { label: "Pelham Gravestone Recordings", value: "S8" }
+                  - { label: "Find a Grave", value: "S9" }
+                  - { label: "Pelham Genealogy Files", value: "S10" }
+              - { label: "Locator", name: "locator", widget: "string", required: false, hint: "URL or specific citation — page / volume / URL / memorial ID" }
+              - { label: "Page", name: "page", widget: "string", required: false, hint: "Optional. If set, renders as Source: \"quote\" See N: locator (put the quote in Note below)." }
+              - { label: "Note", name: "note", widget: "string", required: false }
+          - { label: "Notes", name: "notes", widget: "text", required: false }
+      - { label: "Narrative (optional)", name: "body", widget: "markdown", required: false }
+
+  - name: cemeteries
+    label: Cemeteries
+    label_singular: Cemetery
+    folder: "src/cemeteries"
+    create: true
+    slug: "{{fields.name}}"
+    identifier_field: name
+    summary: "{{fields.name}}"
+    fields:
+      - { label: "Name", name: "name", widget: "string", hint: "Must exactly match the 'Burial cemetery' value used on person records (e.g. Cook-Johnson)." }
+      - { label: "Also known as", name: "aka", widget: "string", required: false }
+      - { label: "Status", name: "status", widget: "select", required: false, options: ["Current", "Historical"] }
+      - { label: "Keyes index", name: "index", widget: "select", required: false, options: ["1st", "2nd"] }
+      - { label: "Featured image", name: "image", widget: "image", required: false }
+      - { label: "Image caption", name: "image_caption", widget: "string", required: false }
+      - { label: "Gravestone recording URL", name: "recording", widget: "string", required: false }
+      - { label: "Recording document label", name: "recording_label", widget: "string", required: false, hint: "e.g. Kindahl (1979) \"The Cook-Johnson Cemetery\"" }
+      - { label: "Find a Grave URL", name: "findagrave", widget: "string", required: false }
+      - { label: "Map coordinates (lat, lng)", name: "coordinates", widget: "string", required: false, hint: "e.g. 42.38895, -72.42797 — powers the embedded map preview." }
+      - { label: "Google Maps link", name: "map_url", widget: "string", required: false, hint: "Paste the link from Google Maps' Share button. Powers the \"Open in Google Maps\" link so the pin lands on the right spot." }
+      - { label: "About this cemetery", name: "body", widget: "markdown", required: false }
+
+  - name: sources
+    label: Sources
+    label_singular: Source
+    folder: "src/sources"
+    create: true
+    slug: "{{fields.code}}"
+    identifier_field: name
+    summary: "{{fields.code}} — {{fields.name}}"
+    fields:
+      - { label: "Code", name: "code", widget: "string", hint: "Stable key: S1-S10 or Other. Must match the codes stored on person records. Do not change." }
+      - { label: "Sort order", name: "order", widget: "number", value_type: "int", default: 1 }
+      - { label: "Full name", name: "name", widget: "string", hint: "Shown on the Sources page." }
+      - { label: "Short name", name: "short", widget: "string", hint: "Shown in each person's Source coverage and citations." }
+      - { label: "Source URL", name: "url", widget: "string", required: false, hint: "Link to the actual source (archive.org, DAR, etc.)." }
+      - { label: "Featured image", name: "image", widget: "image", required: false }
+      - { label: "About this source", name: "body", widget: "markdown", required: false }
+
+  - name: contributors
+    label: Contributors
+    label_singular: Contributor
+    folder: "src/contributors"
+    create: true
+    slug: "{{fields.name}}"
+    identifier_field: name
+    summary: "{{fields.name}}"
+    fields:
+      - { label: "Name", name: "name", widget: "string", hint: "Must match the 'Contributor' value entered on person records to link those records here." }
+      - { label: "Featured image", name: "image", widget: "image", required: false }
+      - { label: "Short bio", name: "body", widget: "markdown", required: false }

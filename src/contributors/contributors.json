@@ -1,0 +1,1 @@
+{ "layout": "contributor.njk", "permalink": "/contributors/{{ page.fileSlug }}/" }

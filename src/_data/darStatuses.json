@@ -1,0 +1,6 @@
+[
+  { "name": "DAR Patriot", "anchor": "dar-patriot", "note": "In the DAR Ancestor Database." },
+  { "name": "Qualifies, not yet DAR-recognized", "anchor": "dar-qualifies", "note": "Documented service that meets DAR's guidelines." },
+  { "name": "Possibly qualifies", "anchor": "dar-possibly", "note": "Evidence suggests qualifying service, not yet proven to DAR's standard." },
+  { "name": "No qualifying service found", "anchor": "dar-none-found", "note": "Researched; nothing found that meets DAR's guidelines." }
+]

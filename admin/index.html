@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Content Manager — Revolutionary Pelham</title>
+</head>
+<body>
+  <script src="https://unpkg.com/decap-cms@^3.3.3/dist/decap-cms.js"></script>
+  <script>
+    // Decap CMS renders each field's description ("hint") right after the
+    // label and before the actual input control, so it visually sits above
+    // the box. We want it below the box instead. Decap doesn't expose a
+    // config option for this, and its CSS classes are auto-generated
+    // (unstable), so this watches the editor for field wrappers — a <label>
+    // immediately followed by a <p> (the hint) — and moves that <p> to the
+    // end of the wrapper, after the input. It's a no-op for fields that
+    // don't match that shape, so it's safe if Decap's markup shifts slightly
+    // in a future version.
+    (function () {
+      function moveHints(root) {
+        root.querySelectorAll('label').forEach(function (label) {
+          var parent = label.parentElement;
+          if (!parent) return;
+          var next = label.nextElementSibling;
+          if (next && next.tagName === 'P' && !next.dataset.hintMoved) {
+            next.dataset.hintMoved = 'true';
+            next.style.marginTop = '6px';
+            next.style.marginBottom = '0';
+            parent.appendChild(next);
+          }
+        });
+      }
+
+      var scheduled = false;
+      var observer = new MutationObserver(function () {
+        if (scheduled) return;
+        scheduled = true;
+        requestAnimationFrame(function () {
+          scheduled = false;
+          moveHints(document.body);
+        });
+      });
+
+      function start() {
+        observer.observe(document.body, { childList: true, subtree: true });
+        moveHints(document.body);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', start);
+      } else {
+        start();
+      }
+    })();
+  </script>
+</body>
+</html>

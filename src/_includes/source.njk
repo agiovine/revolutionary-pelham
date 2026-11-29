@@ -1,0 +1,35 @@
+---
+layout: base.njk
+---
+{% set title = name %}
+<article data-pagefind-body>
+  <p class="crumb"><a href="/sources/">← All sources</a></p>
+  <h1>{{ name }}</h1>
+
+  {% if image %}<figure class="cem-photo"><img src="{{ image }}" alt="{{ name }}"></figure>{% endif %}
+
+  <dl class="cem-meta">
+    {% if url %}<dt>Source</dt><dd><a href="{{ url }}" target="_blank" rel="noopener">Open source →</a></dd>{% endif %}
+  </dl>
+
+  {% if content %}<div class="narrative">{{ content | safe }}</div>{% endif %}
+
+  <h2>People found in this source</h2>
+  {% set found = collections.people | foundInSource(code) %}
+  {% if found.length %}
+    <ul class="soldier-list">
+      {% for s in found %}
+        <li>
+          {% if s.data.image %}<img class="thumb" src="{{ s.data.image }}" alt="">{% else %}<span class="thumb thumb--empty" aria-hidden="true"></span>{% endif %}
+          <span class="li-text">
+            <a href="{{ s.url }}">{{ (s.data.given ~ " " ~ s.data.surname) | trim }}</a>
+            <span class="li-meta">{{ s.data | personMeta }}</span>
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+    <p class="count">{{ found.length }} record(s).</p>
+  {% else %}
+    <p class="count">None recorded yet.</p>
+  {% endif %}
+</article>

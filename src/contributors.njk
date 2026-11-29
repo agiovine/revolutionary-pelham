@@ -1,0 +1,20 @@
+---
+layout: base.njk
+title: Contributors
+---
+<h1>Contributors</h1>
+
+{% if collections.contributorPages.length %}
+<div class="cem-grid">
+  {% for c in collections.contributorPages %}
+    <a class="cem-card" href="{{ c.url }}">
+      {% if c.data.image %}<img src="{{ c.data.image }}" alt="">{% else %}<span class="cem-thumb-empty" aria-hidden="true"></span>{% endif %}
+      <span class="cem-body">
+        <span class="cem-name">{{ c.data.name }}</span>
+      </span>
+    </a>
+  {% endfor %}
+</div>
+{% else %}
+<p class="count">No contributors added yet.</p>
+{% endif %}

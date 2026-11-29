@@ -1,0 +1,15 @@
+{
+  "_note": "Role groups for the browse page. A role's group comes from here; keep these names identical to the role options in admin/config.yml. Roles not listed here show under 'Other roles'.",
+  "groups": [
+    { "event": "The Revolution", "name": "Military service", "roles": ["Continental Army", "Continental Navy", "State troops", "Militia", "Minuteman / Lexington Alarm", "Privateer"] },
+    { "event": "The Revolution", "name": "Civil service", "roles": ["State official", "County or town officer", "Justice or judge", "Juror"] },
+    { "event": "The Revolution", "name": "Patriotic service", "roles": ["Committee of correspondence, inspection or safety", "Congress, convention or assembly", "Signed oath of allegiance", "Signed petition", "Supplied goods or material aid", "Lent money", "Provided a substitute", "Frontier defense", "Doctor or nurse", "Prisoner of war or refugee", "Minister supporting the cause"] },
+    { "event": "The Revolution", "name": "Opposed the cause", "roles": ["Loyalist", "Suspected Loyalist", "Refused the oath"] },
+    { "event": "Shays' Rebellion", "name": "Regulators (insurgents)", "roles": ["Regulator", "Regulator officer"] },
+    { "event": "Shays' Rebellion", "name": "Government side", "roles": ["Government militia"] },
+    { "event": "Shays' Rebellion", "name": "Conventions and petitions", "roles": ["Convention delegate", "Petitioner"] },
+    { "event": "Shays' Rebellion", "name": "Aftermath", "roles": ["Indicted", "Pardoned", "Took 1787 oath of allegiance", "Fled the state"] },
+    { "event": "*", "name": "Family members", "roles": ["Family member of a participant"] },
+    { "event": "*", "name": "No known role", "roles": ["No known role"] }
+  ]
+}

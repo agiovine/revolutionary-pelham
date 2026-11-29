@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if title %}{{ title }} — {% endif %}{{ site.title }}</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+  <link href="/pagefind/pagefind-ui.css" rel="stylesheet">
+  <script src="/pagefind/pagefind-ui.js"></script>
+  <script data-goatcounter="https://pelham-revwar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="home" href="/"><strong>{{ site.title }}</strong></a>
+    <nav><a href="/">People</a> · <a href="/cemeteries/">Cemeteries</a> · <a href="/sources/">Sources</a> · <a href="/contributors/">Contributors</a> · <a href="/about/">About</a></nav>
+  </header>
+  <div class="subhead">
+    <p class="tagline">{{ site.tagline }}</p>
+    <div id="search" class="site-search"></div>
+  </div>
+  <main>
+    {{ content | safe }}
+  </main>
+  <footer class="site-footer">
+    <p>Developed by <a href="https://agiovine.github.io/" target="_blank" rel="noopener">Allegra Giovine</a>. Content licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.</p>
+    <p class="cite-line">Cite this database: <code id="site-citation"><em>{{ site.title }}: {{ site.tagline }}</em>. <span class="cite-url-root"></span>. Accessed <span class="cite-date"></span>.</code> <button type="button" class="copy-btn" data-copy-target="site-citation">Copy</button></p>
+  </footer>
+
+  <div id="lightbox" class="lightbox" hidden>
+    <button type="button" class="lightbox-close" aria-label="Close">×</button>
+    <img alt="">
+  </div>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", function () {
+      if (window.PagefindUI) { new PagefindUI({ element: "#search", showSubResults: true }); }
+    });
+  </script>
+  <script>
+  (function () {
+    var lb = document.getElementById('lightbox');
+    if (!lb) return;
+    var lbImg = lb.querySelector('img');
+    function openLightbox(img) {
+      lbImg.src = img.currentSrc || img.src;
+      lbImg.alt = img.alt || '';
+      lb.hidden = false;
+      document.body.style.overflow = 'hidden';
+    }
+    function closeLightbox() {
+      lb.hidden = true;
+      lbImg.src = '';
+      document.body.style.overflow = '';
+    }
+    document.querySelectorAll('.featured img').forEach(function (img) {
+      img.addEventListener('click', function () { openLightbox(img); });
+    });
+    lb.addEventListener('click', closeLightbox);
+    lb.querySelector('.lightbox-close').addEventListener('click', function (e) { e.stopPropagation(); closeLightbox(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !lb.hidden) closeLightbox(); });
+  })();
+  </script>
+  <script>
+  (function () {
+    var today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    document.querySelectorAll('.cite-date').forEach(function (el) { el.textContent = today; });
+    document.querySelectorAll('.cite-url-root').forEach(function (el) { el.textContent = location.origin + '{{ "/" | url }}'; });
+    document.querySelectorAll('.cite-url-page').forEach(function (el) { el.textContent = location.href; });
+    document.querySelectorAll('.copy-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var target = document.getElementById(btn.getAttribute('data-copy-target'));
+        if (!target) return;
+        navigator.clipboard.writeText(target.textContent.trim()).then(function () {
+          var original = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(function () { btn.textContent = original; }, 1500);
+        });
+      });
+    });
+  })();
+  </script>
+</body>
+</html>

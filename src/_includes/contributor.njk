@@ -1,0 +1,30 @@
+---
+layout: base.njk
+---
+{% set title = name %}
+<article data-pagefind-body>
+  <p class="crumb"><a href="/contributors/">← All contributors</a></p>
+  <h1>{{ name }}</h1>
+
+  {% if image %}<figure class="cem-photo"><img src="{{ image }}" alt="{{ name }}"></figure>{% endif %}
+
+  {% if content %}<div class="narrative">{{ content | safe }}</div>{% endif %}
+
+  <h2>Research contributed</h2>
+  {% set records = collections.people | contributedBy(name) %}
+  {% if records.length %}
+    <ul class="soldier-list">
+      {% for s in records %}
+        <li>
+          {% if s.data.image %}<img class="thumb" src="{{ s.data.image }}" alt="">{% else %}<span class="thumb thumb--empty" aria-hidden="true"></span>{% endif %}
+          <span class="li-text">
+            <a href="{{ s.url }}">{{ (s.data.given ~ " " ~ s.data.surname) | trim }}</a>
+            <span class="li-meta">{{ s.data | personMeta }}</span>
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="count">No linked records yet.</p>
+  {% endif %}
+</article>

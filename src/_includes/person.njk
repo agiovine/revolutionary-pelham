@@ -1,0 +1,114 @@
+---
+layout: base.njk
+---
+{% set name = (given ~ " " ~ surname) | trim %}{% if title_suffix %}{% set name = name ~ ", " ~ title_suffix %}{% endif %}
+{% set cem = collections.cemeteryPages | findCemetery(burial_cemetery) %}
+{% set _ar = age_in_revolution or (birth.year | ageInRevolution) %}
+{% macro personLink(pid, fallback) %}{% set _p = collections.people | findPerson(pid) %}{% if _p %}<a href="{{ _p.url }}">{{ _p.data.given }} {{ _p.data.surname }}</a>{% elif fallback %}{{ fallback }}{% else %}<span class="unlinked">(record not yet published)</span>{% endif %}{% endmacro %}
+{% macro cites(list) %}
+  {% if list and list.length %}
+    <ul class="cites">
+      {% for c in list %}
+        <li>
+          {% set csrc = collections.sourcePages | findByCode(c.source) %}{% if csrc %}<a href="{{ csrc.url }}">{{ csrc.data.short }}</a>{% else %}{{ c.source }}{% endif %}{% if c.page %}: {% if c.note %}{{ c.note }} {% endif %}See {{ c.page }}{% if c.locator %} ({% if c.locator | isUrl %}<a href="{{ c.locator }}" target="_blank" rel="noopener">link</a>{% else %}{{ c.locator }}{% endif %}){% endif %}.{% else %}{% if c.locator %}: {% if c.locator | isUrl %}<a href="{{ c.locator }}" target="_blank" rel="noopener">{{ c.locator }}</a>{% else %}{{ c.locator }}{% endif %}{% endif %}{% if c.note %} <em>({{ c.note }})</em>{% endif %}{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endmacro %}
+<article class="soldier person" data-pagefind-body>
+  <p class="crumb"><a href="/">← People</a></p>
+  <h1 data-pagefind-meta="title">{{ name }}</h1>
+  {% if summary %}<p class="person-summary">{{ summary }}</p>{% endif %}
+
+  <div class="cem-layout{% if not image %} cem-layout--single{% endif %}">
+    <dl class="cem-meta">
+      {% if birth and (birth.year or birth.date or birth.place) %}<dt>Born</dt><dd>{{ birth.date or birth.year }}{% if birth.place %} in {{ birth.place }}{% endif %}</dd>{% endif %}
+      {% if death and (death.year or death.date or death.place) %}<dt>Died</dt><dd>{{ death.date or death.year }}{% if death.place %} in {{ death.place }}{% endif %}</dd>{% endif %}
+      {% if _ar %}<dt>Age during the Revolutionary War</dt><dd>{{ _ar }}{% if not age_in_revolution %} (1775–1783){% endif %}</dd>{% endif %}
+      {% if lived_in_pelham and lived_in_pelham.length %}<dt>Lived in Pelham during</dt><dd>{{ lived_in_pelham | join(", ") }}</dd>{% endif %}
+      {% if served_from_pelham and served_from_pelham != "Not applicable" %}<dt>Served from Pelham</dt><dd>{{ served_from_pelham }}</dd>{% endif %}
+      <dt>Buried in Pelham</dt><dd>{{ buried_in_pelham or "Unknown" }}{% if burial_cemetery and burial_cemetery != "Unknown" %} — {% if cem %}<a href="{{ cem.url }}">{{ burial_cemetery }}</a>{% else %}{{ burial_cemetery }}{% endif %}{% endif %}{% if grave_location %} ({{ grave_location }}){% endif %}</dd>
+      {% set _dAnchor = dar_status | darAnchor %}
+      <dt>DAR Patriot status</dt><dd>{% if _dAnchor %}<a href="/?sort=dar#{{ _dAnchor }}">{{ dar_status }}</a>{% else %}{{ dar_status or "Not yet assessed" }}{% endif %}{% if dar_number %} (DAR ancestor #{{ dar_number }}){% endif %}</dd>
+      {% if name_variants and name_variants.length %}<dt>Name variants</dt><dd>{{ name_variants | join(", ") }}</dd>{% endif %}
+      {% set _psa = [] %}{% for x in possible_same_as or [] %}{% if collections.people | findPerson(x) %}{% set _psa = _psa.concat([x]) %}{% endif %}{% endfor %}
+      {% if _psa.length %}<dt>Possibly the same person as</dt><dd>{% for x in _psa %}{{ personLink(x) }}{% if not loop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
+      {% set _nsa = [] %}{% for x in not_same_as or [] %}{% if collections.people | findPerson(x) %}{% set _nsa = _nsa.concat([x]) %}{% endif %}{% endfor %}
+      {% if _nsa.length %}<dt>Not to be confused with</dt><dd>{% for x in _nsa %}{{ personLink(x) }}{% if not loop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
+      {% set _rAnchor = research_status | researchStatusAnchor %}
+      {% if research_status %}<dt>Research status</dt><dd>{% if _rAnchor %}<a href="/?sort=research#{{ _rAnchor }}">{{ research_status }}</a>{% else %}{{ research_status }}{% endif %}</dd>{% endif %}
+      {% if contributor and contributor_ack != "Anonymous" %}<dt>Research help from</dt><dd>{{ contributor }}</dd>{% endif %}
+      {% if research_notes %}<dt>Research notes</dt><dd>{{ research_notes }}</dd>{% endif %}
+      <dt>Page citation</dt><dd class="cite-line"><code id="page-citation">{{ name }}, <em>{{ site.title }}</em>. <span class="cite-url-page"></span>. Accessed <span class="cite-date"></span>.</code> <button type="button" class="copy-btn" data-copy-target="page-citation">Copy</button></dd>
+    </dl>
+    {% if image %}
+    {% set _imgW = image | renderedImageWidth(480) %}
+    <figure class="featured"{% if _imgW %} style="width: {{ _imgW }}px"{% endif %}>
+      <img src="{{ image }}" alt="{{ name }}">
+      {% if image_caption %}<figcaption>{{ image_caption }}</figcaption>{% endif %}
+    </figure>
+    {% endif %}
+  </div>
+
+  {% if roles and roles.length %}
+    <h2>Roles</h2>
+    {% for ev in events %}
+      {% set _evRoles = roles | roleEntriesIn(ev.name) %}
+      {% if _evRoles.length %}
+        <h3 class="event-head"><a href="/?sort=roles#{{ ev.anchor }}">{{ ev.name }}</a> <span class="count">({{ ev.dates }})</span></h3>
+        <ol class="facts roles">
+          {% for r in _evRoles %}
+            <li class="fact role role--{{ (r.certainty or 'Documented') | slugify2 }}">
+              <span class="cat">{{ r.role }}</span>
+              <span class="statement">{% if r.details %}{{ r.details }}{% endif %}{% if r.dates %} <span class="date">({{ r.dates }})</span>{% endif %}{% if r.certainty and r.certainty != "Documented" %} <span class="certainty">[{{ r.certainty }}]</span>{% endif %}</span>
+              {{ cites(r.citations) }}
+            </li>
+          {% endfor %}
+        </ol>
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+
+  {% if family and family.length %}
+    <h2>Family</h2>
+    <ul class="family">
+      {% for f in family %}
+        <li><span class="cat">{{ f.relation }}</span> {{ personLink(f.person, f.name) }}{% if f.note %} — {{ f.note }}{% endif %}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  {% if facts and facts.length %}
+    <h2>Facts</h2>
+    <ol class="facts">
+      {% for f in facts %}
+        <li class="fact fact--{{ (f.confidence or 'Secondary') | lower | replace('/', '-') }}">
+          <span class="cat">{{ f.category }}</span>
+          <span class="statement">{% if f.category == "Gravestone Inscription" %}<em class="gravestone-text">{{ f.statement | safe }}</em>{% else %}{{ f.statement }}{% endif %}{% if f.date %} <span class="date">({{ f.date }})</span>{% endif %}{% if f.place %} — {{ f.place }}{% endif %}</span>
+          {{ cites(f.citations) }}
+          {% if f.notes %}<p class="fnote">{{ f.notes }}</p>{% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  {% endif %}
+
+  {% if coverage and coverage.length %}
+    <h2>Source coverage</h2>
+    <table class="coverage">
+      <thead><tr><th>Source</th><th>Status</th><th>Note</th></tr></thead>
+      <tbody>
+        {% for cv in coverage %}
+          {% set _covStatus = cv.status or "Not checked" %}
+          <tr class="cov cov--{{ _covStatus | lower | replace(' ', '-') }}">
+            <td>{% set cvsrc = collections.sourcePages | findByCode(cv.source) %}{% if cvsrc %}<a href="{{ cvsrc.url }}">{{ cvsrc.data.short }}</a>{% else %}{{ cv.source }}{% endif %}</td>
+            <td>{{ _covStatus }}</td>
+            <td>{{ cv.note }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+
+  {% if content %}<div class="narrative">{{ content | safe }}</div>{% endif %}
+</article>

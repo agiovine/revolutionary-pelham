@@ -1,0 +1,17 @@
+---
+layout: base.njk
+title: Sources
+---
+<h1>Sources</h1>
+<p class="intro">The ten sources (plus “Other”) that each person is checked against in the research worksheet. Select one for details and the people found in it.</p>
+
+<div class="cem-grid">
+  {% for s in collections.sourcePages %}
+    <a class="cem-card" href="{{ s.url }}">
+      {% if s.data.image %}<img src="{{ s.data.image }}" alt="">{% else %}<span class="cem-thumb-empty" aria-hidden="true"></span>{% endif %}
+      <span class="cem-body">
+        <span class="cem-name">{{ s.data.name }}</span>
+      </span>
+    </a>
+  {% endfor %}
+</div>

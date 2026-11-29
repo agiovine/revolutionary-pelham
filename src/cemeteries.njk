@@ -1,0 +1,90 @@
+---
+layout: base.njk
+title: Cemeteries
+---
+<h1>Pelham Cemeteries</h1>
+<p class="intro">Pelham's current and historical cemeteries. Select one for more cemetery details and the people recorded there.</p>
+
+{% macro cemRow(c) %}
+    <li>
+      {% if c.data.image %}<img class="thumb" src="{{ c.data.image }}" alt="">{% else %}<span class="thumb thumb--empty" aria-hidden="true"></span>{% endif %}
+      <span class="li-text">
+        <a href="{{ c.url }}">{{ c.data.name }}</a>
+        <span class="li-meta">{{ c.data.status | cemStatusLabel }}{% if c.data.aka %} · a.k.a. {{ c.data.aka }}{% endif %}</span>
+      </span>
+    </li>
+{% endmacro %}
+
+{% macro cemCard(c) %}
+    <a class="cem-card" href="{{ c.url }}">
+      {% if c.data.image %}<img src="{{ c.data.image }}" alt="">{% else %}<span class="cem-thumb-empty" aria-hidden="true"></span>{% endif %}
+      <span class="cem-body">
+        <span class="cem-name">{{ c.data.name }}</span>
+        <span class="cem-status">{{ c.data.status | cemStatusLabel }}</span>
+        {% if c.data.aka %}<span class="cem-aka">a.k.a. {{ c.data.aka }}</span>{% endif %}
+      </span>
+    </a>
+{% endmacro %}
+
+<div class="browse-controls">
+  <span class="ctl-label">Sort:</span>
+  <div class="view-toggle" role="group" aria-label="Sort">
+    <button type="button" data-sort="type">Type</button>
+    <button type="button" data-sort="alpha">Alphabetical</button>
+  </div>
+  <span class="ctl-label">View:</span>
+  <div class="view-toggle" role="group" aria-label="View">
+    <button type="button" data-view="cards">Cards</button>
+    <button type="button" data-view="list">List</button>
+  </div>
+</div>
+
+{% set groups = [
+  { title: "Current Pelham Cemetery", items: collections.cemeteryPages | byCemStatus("Current") },
+  { title: "Historical Pelham Cemetery", items: collections.cemeteryPages | byCemStatus("Historical") }
+] %}
+<div id="cemetery-browse" class="sort-type view-cards">
+  <div class="by-type">
+    {% for g in groups %}
+      {% if g.items.length %}
+        <h2>{{ g.title }} <span class="count">({{ g.items.length }})</span></h2>
+        <ul class="soldier-list list-view">
+          {% for c in g.items %}{{ cemRow(c) }}{% endfor %}
+        </ul>
+        <div class="cem-grid card-view">
+          {% for c in g.items %}{{ cemCard(c) }}{% endfor %}
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+  <div class="by-alpha">
+    <ul class="soldier-list list-view">
+      {% for c in collections.cemeteryPages %}{{ cemRow(c) }}{% endfor %}
+    </ul>
+    <div class="cem-grid card-view">
+      {% for c in collections.cemeteryPages %}{{ cemCard(c) }}{% endfor %}
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var el = document.getElementById('cemetery-browse');
+  if (!el) return;
+  var state = { sort: 'type', view: 'cards' };
+  try {
+    state.sort = localStorage.getItem('cemeterySort') || 'type';
+    state.view = localStorage.getItem('cemeteryView') || 'cards';
+  } catch (e) {}
+  var sortBtns = document.querySelectorAll('.view-toggle button[data-sort]');
+  var viewBtns = document.querySelectorAll('.view-toggle button[data-view]');
+  function render() {
+    el.className = 'sort-' + state.sort + ' view-' + state.view;
+    sortBtns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-sort') === state.sort); });
+    viewBtns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-view') === state.view); });
+  }
+  sortBtns.forEach(function (b) { b.addEventListener('click', function () { state.sort = b.getAttribute('data-sort'); try { localStorage.setItem('cemeterySort', state.sort); } catch (e) {} render(); }); });
+  viewBtns.forEach(function (b) { b.addEventListener('click', function () { state.view = b.getAttribute('data-view'); try { localStorage.setItem('cemeteryView', state.view); } catch (e) {} render(); }); });
+  render();
+})();
+</script>

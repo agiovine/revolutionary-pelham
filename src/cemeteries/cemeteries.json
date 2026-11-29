@@ -1,0 +1,1 @@
+{ "layout": "cemetery.njk", "permalink": "/cemeteries/{{ page.fileSlug }}/" }

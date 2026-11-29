@@ -1,0 +1,54 @@
+---
+layout: base.njk
+---
+{% set title = name %}
+{% set keyesUrl = "https://drive.google.com/file/d/1uO5967m_HGQTQiGK4PlqsPDxC5QQs3M5/view" if index == "1st" else "https://drive.google.com/file/d/1eXqj1kB7QvVmKtG-kytcZXmix3ugUi9-/view" %}
+<article data-pagefind-body>
+  <p class="crumb"><a href="/cemeteries/">← All cemeteries</a></p>
+  <h1>{{ name }}</h1>
+
+  {% if image %}
+  <figure class="featured">
+    <img src="{{ image }}" alt="{{ name }}">
+    {% if image_caption %}<figcaption>{{ image_caption }}</figcaption>{% endif %}
+  </figure>
+  {% endif %}
+
+  <div class="cem-layout{% if not coordinates %} cem-layout--single{% endif %}">
+    <dl class="cem-meta">
+      {% if status %}<dt>Status</dt><dd>{{ status }}</dd>{% endif %}
+      {% if aka %}<dt>Also known as</dt><dd>{{ aka }}</dd>{% endif %}
+      {% if recording %}<dt>Gravestone Recording Document</dt><dd><a href="{{ recording }}" target="_blank" rel="noopener">{{ recording_label or "View document" }}</a></dd>{% endif %}
+      {% if index %}<dt>Burials indexed in</dt><dd><a href="{{ keyesUrl }}" target="_blank" rel="noopener">Keyes (1991) Index {% if index == "1st" %}1{% else %}2{% endif %}</a></dd>{% endif %}
+      {% if findagrave %}<dt>Find a Grave</dt><dd>ID <a href="{{ findagrave }}" target="_blank" rel="noopener">{{ findagrave | fgCemeteryId }}</a></dd>{% endif %}
+      <dt>Page citation</dt><dd class="cite-line"><code id="page-citation">{{ name }}, <em>{{ site.title }}</em>. <span class="cite-url-page"></span>. Accessed <span class="cite-date"></span>.</code> <button type="button" class="copy-btn" data-copy-target="page-citation">Copy</button></dd>
+    </dl>
+    {% if coordinates %}
+    <div class="cem-map">
+      <iframe src="https://www.google.com/maps?q={{ coordinates | urlencode }}&z=15&output=embed" loading="lazy" title="Map of {{ name }}"></iframe>
+      {% if map_url %}<p class="cem-map-link"><a href="{{ map_url }}" target="_blank" rel="noopener">Open in Google Maps with pin ↗</a></p>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  {% if content %}<div class="narrative">{{ content | safe }}</div>{% endif %}
+
+  <h2>Recorded here</h2>
+  {% set buried = collections.people | buriedAt(name) %}
+  {% if buried.length %}
+    <ul class="soldier-list">
+      {% for s in buried %}
+        <li>
+          {% if s.data.image %}<img class="thumb" src="{{ s.data.image }}" alt="">{% else %}<span class="thumb thumb--empty" aria-hidden="true"></span>{% endif %}
+          <span class="li-text">
+            <a href="{{ s.url }}">{{ (s.data.given ~ " " ~ s.data.surname) | trim }}</a>
+            <span class="li-meta">{{ s.data | personMeta }}</span>
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+    <p class="count">{{ buried.length }} record(s).</p>
+  {% else %}
+    <p class="count">No records yet.</p>
+  {% endif %}
+</article>

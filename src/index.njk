@@ -1,0 +1,118 @@
+---
+layout: base.njk
+title: People
+---
+<h1>People</h1>
+<p class="intro">[insert description here]</p>
+
+{% macro personRow(s) %}
+    <li>
+      {% if s.data.image %}<img class="thumb" src="{{ s.data.image }}" alt="">{% else %}<span class="thumb thumb--empty" aria-hidden="true"></span>{% endif %}
+      <span class="li-text">
+        <a href="{{ s.url }}">{{ (s.data.given ~ " " ~ s.data.surname) | trim }}</a>
+        <span class="li-meta">{{ s.data | personMeta or (s.data.research_status or "—") }}</span>
+      </span>
+    </li>
+{% endmacro %}
+
+{% macro personCard(s) %}
+    <a class="cem-card" href="{{ s.url }}">
+      {% if s.data.image %}<img src="{{ s.data.image }}" alt="">{% else %}<span class="cem-thumb-empty" aria-hidden="true"></span>{% endif %}
+      <span class="cem-body">
+        <span class="cem-name">{{ (s.data.given ~ " " ~ s.data.surname) | trim }}</span>
+        <span class="cem-status">{{ s.data | personMeta }}</span>
+      </span>
+    </a>
+{% endmacro %}
+
+{% macro groupBlock(title, id, items, level) %}
+  {% if items.length %}
+    <h{{ level }} id="{{ id }}">{{ title }} <span class="count">({{ items.length }})</span></h{{ level }}>
+    <ul class="soldier-list list-view">{% for s in items %}{{ personRow(s) }}{% endfor %}</ul>
+    <div class="cem-grid card-view">{% for s in items %}{{ personCard(s) }}{% endfor %}</div>
+  {% endif %}
+{% endmacro %}
+
+{% if not collections.people.length %}
+<div class="empty-state">
+  <p><strong>Records are being added.</strong></p>
+</div>
+{% else %}
+
+<div class="browse-controls">
+  <span class="ctl-label">Sort:</span>
+  <div class="view-toggle" role="group" aria-label="Sort">
+    <button type="button" data-sort="alpha">Alphabetical</button>
+    <button type="button" data-sort="roles">Event &amp; role</button>
+    <button type="button" data-sort="dar">DAR Patriot status</button>
+    <button type="button" data-sort="research">Research status</button>
+  </div>
+  <span class="ctl-label">View:</span>
+  <div class="view-toggle" role="group" aria-label="View">
+    <button type="button" data-view="cards">Cards</button>
+    <button type="button" data-view="list">List</button>
+  </div>
+</div>
+
+<div id="soldier-browse" class="sort-alpha view-cards">
+  <div class="by-alpha">
+    <ul class="soldier-list list-view">{% for s in collections.people %}{{ personRow(s) }}{% endfor %}</ul>
+    <div class="cem-grid card-view">{% for s in collections.people %}{{ personCard(s) }}{% endfor %}</div>
+  </div>
+
+  <div class="by-roles">
+    <p class="intro">A person appears under every role they held, so some names appear more than once.</p>
+    {% for ev in events %}
+      {% set _inEv = collections.people | inEvent(ev.name) %}
+      {% if _inEv.length %}
+        <h2 id="{{ ev.anchor }}">{{ ev.name }} <span class="count">({{ ev.dates }} · {{ _inEv.length }} {{ "person" if _inEv.length == 1 else "people" }})</span></h2>
+        {% for g in roleGroups.groups | groupsForEvent(ev.name) %}
+          {{ groupBlock(g.name, ev.anchor ~ "-" ~ (g.name | slugify2), collections.people | withRoles(ev.name, g.roles), 3) }}
+        {% endfor %}
+        {{ groupBlock("Other roles", ev.anchor ~ "-other", collections.people | withOtherRoles(ev.name), 3) }}
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <div class="by-dar">
+    <p class="intro">DAR Patriot status follows the Daughters of the American Revolution's guidelines for Revolutionary service.</p>
+    {% for d in darStatuses %}
+      {{ groupBlock(d.name, d.anchor, collections.people | byDarStatus(d.name), 2) }}
+    {% endfor %}
+    {{ groupBlock("Not yet assessed", "dar-not-assessed", collections.people | byDarStatus("Not yet assessed"), 2) }}
+  </div>
+
+  <div class="by-research">
+    {% for g in [["Complete","research-complete"],["Under review","research-under-review"],["In progress","research-in-progress"],["Not started","research-not-started"]] %}
+      {{ groupBlock(g[0], g[1], collections.people | byResearchStatus(g[0]), 2) }}
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+(function () {
+  var el = document.getElementById('soldier-browse');
+  if (!el) return;
+  var SORTS = ['alpha', 'roles', 'dar', 'research'];
+  var forcedSort = null;
+  try { forcedSort = new URLSearchParams(location.search).get('sort'); } catch (e) {}
+  var state = { sort: 'alpha', view: 'cards' };
+  try {
+    state.sort = forcedSort || localStorage.getItem('peopleSort') || 'alpha';
+    state.view = localStorage.getItem('peopleView') || 'cards';
+  } catch (e) { if (forcedSort) state.sort = forcedSort; }
+  if (SORTS.indexOf(state.sort) < 0) state.sort = 'alpha';
+  var sortBtns = document.querySelectorAll('.view-toggle button[data-sort]');
+  var viewBtns = document.querySelectorAll('.view-toggle button[data-view]');
+  function render() {
+    el.className = 'sort-' + state.sort + ' view-' + state.view;
+    sortBtns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-sort') === state.sort); });
+    viewBtns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-view') === state.view); });
+  }
+  sortBtns.forEach(function (b) { b.addEventListener('click', function () { state.sort = b.getAttribute('data-sort'); try { localStorage.setItem('peopleSort', state.sort); } catch (e) {} render(); }); });
+  viewBtns.forEach(function (b) { b.addEventListener('click', function () { state.view = b.getAttribute('data-view'); try { localStorage.setItem('peopleView', state.view); } catch (e) {} render(); }); });
+  render();
+  if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+})();
+</script>
+{% endif %}
