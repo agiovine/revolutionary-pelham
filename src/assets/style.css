@@ -1,14 +1,19 @@
-:root { --ink:#1c261c; --muted:#4e5f4c; --line:#c2cfae; --accent:#2f5d3a; --bg:#eef2e6; --panel:#dfe7d2; --display: "IM Fell English SC", Georgia, "Times New Roman", serif; }
+:root { --ink:#1c261c; --muted:#4e5f4c; --line:#c2cfae; --accent:#2f5d3a; --bg:#eef2e6; --panel:#dfe7d2; --display: "Libre Baskerville", Baskerville, Georgia, "Times New Roman", serif; }
 * { box-sizing: border-box; }
-body { font: 16px/1.55 "Avenir Next", "Avenir", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: var(--bg); margin: 0; }
-main, .masthead, .subhead, .site-footer { max-width: 820px; margin: 0 auto; padding: 0 20px; }
-.masthead { position: sticky; top: 0; z-index: 20; background: var(--bg); padding-top: 12px; padding-bottom: 8px; border-bottom: 3px solid var(--accent); }
-.subhead { padding-top: 12px; padding-bottom: 4px; }
-.masthead .home { color: var(--ink); text-decoration: none; font-family: var(--display); font-size: 2.6rem; line-height: 1.14; letter-spacing: .5px; font-weight: normal; }
+body { font: 16px/1.55 "Inter", system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: var(--bg); margin: 0; }
+main, .masthead, .menubar-inner, .subhead, .site-footer { max-width: 820px; margin: 0 auto; padding: 0 20px; }
+.masthead { padding-top: 14px; padding-bottom: 6px; }
+.menubar { position: sticky; top: 0; z-index: 20; background: var(--panel); border-bottom: 3px solid var(--accent); font-size: 1.1rem; }
+.menubar-inner { position: relative; padding-top: 9px; padding-bottom: 9px; overflow: hidden; transition: padding-top .25s ease; }
+.menubar-inner::before { content: attr(data-name); position: absolute; left: 20px; top: 8px; font-family: var(--display); font-size: .66rem; line-height: 1; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; color: var(--muted); opacity: 0; transition: opacity .25s ease; pointer-events: none; }
+.menubar.is-stuck .menubar-inner { padding-top: 24px; }
+.menubar.is-stuck .menubar-inner::before { opacity: 1; }
+.subhead { padding-top: 10px; padding-bottom: 4px; }
+.masthead .home { color: var(--ink); text-decoration: none; font-family: var(--display); font-size: clamp(1.45rem, 6.4vw, 2.3rem); line-height: 1.2; letter-spacing: .05em; text-transform: uppercase; font-weight: normal; }
 .masthead .home strong { font-weight: normal; }
-.masthead nav { font-size: 1.1rem; margin-top: 8px; }
-.tagline { color: var(--muted); margin: 4px 0 10px; font-size: .95rem; font-style: italic; }
+.tagline { font-family: var(--display); color: var(--muted); margin: 6px 0 0; font-size: 1rem; line-height: 1.4; }
 nav a { color: var(--accent); text-decoration: none; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; }
 h1 { font-size: 1.8rem; margin: 22px 0 6px; }
 h2 { font-size: 1.25rem; margin-top: 28px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
 a { color: var(--accent); }
